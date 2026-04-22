@@ -1,0 +1,31 @@
+DROP DATABASE IF EXISTS chage;
+CREATE DATABASE chage;
+USE chage;
+
+CREATE TABLE USERS (
+    UserID INT AUTO_INCREMENT PRIMARY KEY,
+    UserName VARCHAR(100),
+    Phone VARCHAR(15) 
+);
+
+CREATE TABLE WALLETS (
+    WalletID INT AUTO_INCREMENT,
+    UserID INT NOT NULL,
+    Balance DECIMAL(18, 4) DEFAULT 0,
+    CONSTRAINT pk_wallets PRIMARY KEY (WalletID),
+    CONSTRAINT uq_wallet_user UNIQUE (UserID),
+    CONSTRAINT fk_wallets_users FOREIGN KEY (UserID) REFERENCES USERS(UserID),
+    CONSTRAINT chk_positive_balance CHECK (Balance >= 0)
+);
+
+CREATE TABLE TRANSACTIONS (
+    TransactionID BIGINT AUTO_INCREMENT,
+    WalletID INT NOT NULL,
+    TransType VARCHAR(20) NOT NULL,
+    Amount DECIMAL(18, 4) NOT NULL,
+    Status VARCHAR(20) DEFAULT 'SUCCESS',
+    CreatedAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT pk_transactions PRIMARY KEY (TransactionID),
+    CONSTRAINT fk_transactions_wallets FOREIGN KEY (WalletID) REFERENCES WALLETS(WalletID),
+    CONSTRAINT chk_positive_amount CHECK (Amount > 0)
+);
